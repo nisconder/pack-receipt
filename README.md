@@ -139,6 +139,12 @@ GitHub Actions runs it on Windows and Ubuntu with Node.js 20, 22 and 24.
 Browser checks should also cover file selection, clearing, single-package
 inspection, comparison, receipt exports and reduced-motion behavior.
 
+On 2026-12-01, `node tests/run.cjs` passed all 101 tests for 0.3.1
+(`035b98a`) on Windows x64 with Node.js 24.22.3. The local server returned
+HTTP 200 for the homepage and all 16 runtime assets, including the icon and
+`worker.js`. Each served asset matched the corresponding file on disk byte
+for byte.
+
 See [FRONTEND-MODULES.md](FRONTEND-MODULES.md) for module contracts and
 implementation notes.
 
