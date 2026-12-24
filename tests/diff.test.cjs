@@ -127,6 +127,24 @@ test("row caps are explicit and count only the emitted preview", () => {
   assert.equal(result.countsExact, false);
 });
 
+test("row budgets distinguish an exact fit from a clipped replacement or suffix", () => {
+  for (const maxCells of [1, 100]) {
+    const preview = (maxRows) => diffLines("a\nold\nz\n", "a\nnew\nz\n", { maxCells, maxRows });
+    assert.equal(preview(2).rows[1].changed, undefined);
+    const clipped = preview(3);
+    assert.equal(clipped.truncated, true);
+    assert.equal(clipped.added, 1);
+    assert.equal(clipped.removed, 1);
+    assert.deepEqual(clipped.rows.map(row => [row.oldLine, row.newLine, row.changed]), [
+      [1, 1, undefined], [2, null, true], [null, 2, true],
+    ]);
+    const exact = preview(4);
+    assert.equal(exact.truncated, false);
+    assert.equal(exact.countsExact, maxCells === 100);
+    assert.equal(reconstruct(exact, "after"), "a\nnew\nz\n");
+  }
+});
+
 test("budgets cannot be raised above the hard safety ceiling by caller options", () => {
   const text = "value\n".repeat(5000);
   const result = diffLines(text, text, { maxLines: 1000000, maxRows: 1000000, maxCells: Number.MAX_SAFE_INTEGER, maxChars: Number.MAX_SAFE_INTEGER });
